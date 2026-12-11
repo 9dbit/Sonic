@@ -4,7 +4,7 @@ Proyek aplikasi pendamping AI dengan karakter yang bisa diajak bermain peran, me
 
 ## Kode yang sudah tersedia
 
-Empat submodule berikut berisi kode sumber untuk dievaluasi. Git mengunci masing-masing pada satu commit. Pada tahap ini, keempatnya dapat diambil bersama. Integrasi menjadi satu aplikasi masih merupakan tahap berikutnya.
+Empat submodule berikut berisi kode sumber untuk dievaluasi. Git mengunci masing-masing pada satu commit. Keempatnya dapat diambil bersama untuk evaluasi. Prototipe Maya memiliki aplikasi dan server sendiri.
 
 | Direktori | Kegunaan untuk proyek | Lisensi kode utama |
 | --- | --- | --- |
@@ -31,6 +31,6 @@ Aplikasi mandiri ada di `maya/`. Jalankan dengan Node.js 22 atau lebih baru dan 
 
 - `MAYA_TEST_CODE` membuka akses penguji. Gunakan rahasia acak di server. Tautan dapat membawa kode pada fragmen `#invite=...` yang dihapus dari bilah alamat setelah dibaca.
 - `QWEN_BASE_URL` mengarah ke llama.cpp server privat dengan alias `maya-qwen`. Pilot memakai Qwen2.5-1.5B-Instruct Q4_K_M. Chat dan panggilan membaca riwayat serta catatan yang sama.
-- `OPENAI_API_KEY` mengaktifkan dua koneksi WebRTC. GPT-Live 1.1 memakai `/v1/live/sessions`. GPT-Realtime 2.1 memakai `/v1/realtime/calls`. Kunci hanya digunakan oleh server.
+- `OPENAI_API_KEY` mengaktifkan dua koneksi WebRTC. GPT-Live 1.1 memakai `/v1/live/sessions`. GPT-Realtime 2.1 memakai `/v1/realtime/calls`. Kunci hanya digunakan oleh server. Untuk pembanding, Qwen juga dapat memakai pengenal suara peramban dan sintesis perangkat secara bergiliran jika tersedia.
 - Avatar 2D orisinal mengikuti amplitudo keluaran audio. Panggilan memakai mikrofon penguji. Durasi sesi di UI dibatasi lima menit. Browser menyimpan transkrip lintas kunjungan hanya jika penguji mengaktifkannya.
-- Masuk, katakan dalam chat bahwa presentasi hari Jumat, lalu koreksi menjadi Senin saat menelepon. Kembali ke chat dan tanyakan harinya. Catatan bisa disunting atau dihapus melalui Pengaturan. Ringkasan uji dapat diunduh tanpa isi percakapan.
+- Masuk, katakan dalam chat bahwa presentasi hari Jumat, lalu koreksi menjadi Senin saat menelepon. Kembali ke chat dan tanyakan harinya. Catatan bisa disunting atau dihapus melalui Pengaturan. Ringkasan uji mencakup durasi panggilan dan estimasi jeda suara serta interupsi di sisi perangkat. Ringkasan dapat diunduh tanpa isi percakapan.

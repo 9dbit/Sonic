@@ -4,7 +4,7 @@ import {randomBytes,timingSafeEqual,createHash} from 'node:crypto';
 
 const publicDir = new URL('./public/', import.meta.url);
 const types = {html:'text/html',js:'text/javascript',css:'text/css'};
-const assets = new Set(['index.html','ui.css','app.js','avatar.js','call.js','memory.js','device.js']);
+const assets = new Set(['index.html','ui.css','app.js','avatar.js','call.js','memory.js','device.js','levels.js']);
 const sessions = new Map();
 const counts = new Map();
 const hour = 3600000;
@@ -135,3 +135,7 @@ http.createServer(async(req,res)=>{
     throw error(404,'Endpoint tidak ditemukan.');
   } catch(e){json(res,e.status||500,{error:e.status?e.message:'Terjadi gangguan pada server Maya.'});}
 }).listen(Number(process.env.PORT||8080),'0.0.0.0');
+
+if(process.env.MAYA_QA_ON_BOOT==='1' && localModel){
+  import('./pilot-probe.mjs').then(({probe})=>probe(localModel,process.env.QWEN_TOKEN)).catch(()=>console.warn('maya-pilot-probe failed'));
+}

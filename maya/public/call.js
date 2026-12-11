@@ -1,3 +1,4 @@
+import {meter,timings} from './levels.js';
 import {transcript} from './memory.js';
 const el=id=>document.getElementById(id);
 const panel=el('calling'),audio=el('audio');
@@ -12,10 +13,10 @@ function waitIce(pc){
 }
 export function endCall(reason='Panggilan selesai.'){
   const s=active;if(!s)return;
-  active=null;s.controller.abort();clearInterval(s.clock);clearTimeout(s.timeout);clearTimeout(s.disconnect);
+  active=null;s.controller.abort();clearInterval(s.clock);clearInterval(s.sampleTimer);clearTimeout(s.timeout);clearTimeout(s.disconnect);
   s.stream?.getTracks().forEach(t=>t.stop());s.pc?.close();audio.pause();audio.srcObject=null;
   if(s.ac && s.ac.state!=='closed')s.ac.close().catch(()=>{});
-  panel.close();s.finish(transcript(s.events),{mode:s.mode,provider:s.provider,duration:s.start?Math.round((Date.now()-s.start)/1000):0,reason});
+  panel.close();s.finish(transcript(s.events),{mode:s.mode,provider:s.provider,duration:s.start?Math.round((Date.now()-s.start)/1000):0,replyMs:s.stats.replyMs,interruptMs:s.stats.interruptMs,reason});
 }
 function handleEvent(s,event){
   if(active!==s)return;
@@ -50,14 +51,11 @@ function handleEvent(s,event){
   el('captions').textContent=(role==='user'?'Kamu · ':'Maya · ')+transcript(s.events.slice(-15)).at(-1)?.text.slice(-130);
 }
 export function voiceLevel(){
-  const s=active;if(!s?.analyser)return 0;
-  s.analyser.getByteTimeDomainData(s.samples);let sum=0;
-  for(const v of s.samples)sum+=((v-128)/128)**2;
-  return Math.sqrt(sum/s.samples.length);
+  return active?.outputLevel||0;
 }
 export async function call({mode,provider,context,post,finish}){
   if(active)return;
-  const s={mode,provider,finish,controller:new AbortController(),events:[],seen:new Set(),positions:new Map(),base:performance.now()};
+  const s={mode,provider,finish,stats:timings(),controller:new AbortController(),events:[],seen:new Set(),positions:new Map(),base:performance.now()};
   active=s;
   panel.querySelector('.call-art').hidden=mode!=='avatar';
   el('deviceTalk').hidden=true;el('play').hidden=true;el('mute').hidden=false;el('mute').disabled=true;el('mute').textContent='Matikan mikrofon';
@@ -71,7 +69,9 @@ export async function call({mode,provider,context,post,finish}){
     if(AC){s.ac=new AC();s.ac.resume().catch(()=>{});}
     const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
     if(active!==s){stream.getTracks().forEach(t=>t.stop());return;}
-    s.stream=stream;el('mute').disabled=false;el('callState').textContent='Menghubungkan ke model…';
+    s.stream=stream;if(s.ac)s.input=meter(s.ac,stream);
+    s.sampleTimer=setInterval(()=>{s.outputLevel=s.output?.()||0;if(s.start && s.input && s.output)s.stats.sample(performance.now(),s.input(),s.outputLevel);},40);
+    el('mute').disabled=false;el('callState').textContent='Menghubungkan ke model…';
     s.timeout=setTimeout(()=>endCall('Model tidak tersambung dalam batas waktu.'),42000);
     const pc=new RTCPeerConnection();s.pc=pc;
     for(const t of stream.getAudioTracks())pc.addTrack(t,stream);
@@ -79,7 +79,7 @@ export async function call({mode,provider,context,post,finish}){
       if(active!==s)return;
       const remote=e.streams[0]||new MediaStream([e.track]);audio.srcObject=remote;
       audio.play().catch(()=>{if(active===s)el('play').hidden=false;});
-      if(s.ac){s.analyser=s.ac.createAnalyser();s.analyser.fftSize=256;s.samples=new Uint8Array(256);s.ac.createMediaStreamSource(remote).connect(s.analyser);}
+      if(s.ac)s.output=meter(s.ac,remote);
     };
     pc.onconnectionstatechange=()=>{
       if(active!==s)return;
