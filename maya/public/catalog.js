@@ -1,8 +1,8 @@
 import {characters, findCharacter} from './characters.mjs';
 
 const root = document.getElementById('catalog');
-const categories = ['Semua', ...new Set(characters.map(character => character.category))];
-let activeCategory = 'Semua';
+const categories = ['All', ...new Set(characters.map(character => character.category))];
+let activeCategory = 'All';
 let dispose = () => {};
 
 function path(view, character, index = 0) {
@@ -10,23 +10,24 @@ function path(view, character, index = 0) {
 }
 
 function showCatalog() {
-  const list = characters.filter(character => activeCategory === 'Semua' || character.category === activeCategory);
+  const list = characters.filter(character => activeCategory === 'All' || character.category === activeCategory);
   root.className = 'body';
-  document.title = 'Katalog karakter · Ruang Temu';
+  document.title = 'Discover companions · Terra';
   const filters = categories.map(category => {
     const current = category === activeCategory;
     return '<button type="button" class="pill' + (current ? ' on' : '') +
       '" data-filter="' + category + '" aria-pressed="' + current + '">' + category + '</button>';
   }).join('');
   const cards = list.map(character => `
-    <a class="card" href="${path('profil', character)}" aria-label="Buka profil ${character.name}">
-      <img src="${character.photos[0]}" alt="Potret ${character.name}" decoding="async">
-      <span class="piccount">${character.photos.length} foto</span>
+    <a class="card" href="${path('profile', character)}" aria-label="Open profile for ${character.name}">
+      <img src="${character.photos[0]}" alt="Portrait of ${character.name}" decoding="async">
+      <span class="piccount">${character.photos.length} photos</span>
       <div class="cardcopy"><h2>${character.name}</h2><span>${character.role}</span></div>
     </a>`).join('');
   root.innerHTML = `
-    <div class="head"><div><div class="eyebrow">Jelajahi</div><h1>Katalog karakter</h1></div><p>${list.length} karakter</p></div>
-    <div class="filters" role="group" aria-label="Filter karakter">${filters}</div>
+    <section class="terraHero"><div class="heroCopy"><h1>Find your<br><em>companion.</em></h1><p>Choose an AI companion<br>to chat or call.</p></div></section>
+    <div class="head"><h2>Discover</h2><p>${list.length} ${list.length === 1 ? 'companion' : 'companions'}</p></div>
+    <div class="filters" role="group" aria-label="Filter companions">${filters}</div>
     <div class="grid">${cards}</div>`;
   root.querySelectorAll('[data-filter]').forEach(button => {
     button.onclick = () => {
@@ -42,33 +43,33 @@ function carousel(character) {
     '<figure class="scene"><img draggable="false" src="' + src + '" alt="' +
     character.name + ' — ' + character.captions[index] + '"></figure>').join('');
   const thumbs = character.photos.map((src, index) =>
-    '<button type="button" class="thumb" aria-label="Foto ' + (index + 1) +
-    ' dari ' + character.photos.length + '"><img alt="" src="' + src + '"></button>').join('');
+    '<button type="button" class="thumb" aria-label="Photo ' + (index + 1) +
+    ' of ' + character.photos.length + '"><img alt="" src="' + src + '"></button>').join('');
   return `<div class="stage">
-    <div class="track" tabindex="0" role="region" aria-label="Carousel foto ${character.name}">${slides}</div>
+    <div class="track" tabindex="0" role="region" aria-label="Photo carousel for ${character.name}">${slides}</div>
     <span class="counter" aria-live="polite"></span>
-    <button type="button" class="step prev" aria-label="Foto sebelumnya">‹</button>
-    <button type="button" class="step next" aria-label="Foto berikutnya">›</button></div>
-    <div class="thumbs" role="group" aria-label="Pilih foto">${thumbs}</div>`;
+    <button type="button" class="step prev" aria-label="Previous photo">‹</button>
+    <button type="button" class="step next" aria-label="Next photo">›</button></div>
+    <div class="thumbs" role="group" aria-label="Choose a photo">${thumbs}</div>`;
 }
 
 function showCharacter(view, character, initial) {
-  const album = view === 'galeri';
+  const album = view === 'gallery';
   root.className = album ? 'body gallery' : 'body';
-  document.title = character.name + ' · ' + (album ? 'Galeri' : 'Profil') + ' · Ruang Temu';
+  document.title = character.name + ' · ' + (album ? 'Gallery' : 'Profile') + ' · Terra';
   const about = `<div class="identity"><p class="eyebrow">${character.category}</p><h1>${character.name}</h1></div>
     <div class="meta"><span>${character.trait}</span><span>${character.city}</span></div><p class="bio">${character.bio}</p>
-    <div class="profileActions"><a class="galleryLink openAlbum">Buka galeri foto →</a>
-    <a class="back openChat">Mulai obrolan</a></div>`;
-  root.innerHTML = `<div class="navrow"><a class="back backPage"></a><span class="small">${album ? 'Galeri foto' : 'Profil karakter'}</span></div>
-    ${album ? '<div class="album-top"><p class="eyebrow">Galeri karakter</p><h1>' + character.name + '</h1></div>' : ''}
+    <div class="profileActions"><a class="galleryLink openChat"><img class="actionArt" alt="" src="/art/chat.webp">Start chat</a>
+    <a class="back openAlbum"><img class="actionArt" alt="" src="/art/gallery.webp">Photo gallery</a></div>`;
+  root.innerHTML = `<div class="navrow"><a class="back backPage"></a><span class="small">${album ? 'Photo gallery' : 'Companion profile'}</span></div>
+    ${album ? '<div class="album-top"><p class="eyebrow">Photo gallery</p><h1>' + character.name + '</h1></div>' : ''}
     <div class="detail"><div>${carousel(character)}</div><div>${album ? '<p class="shots"></p>' : about}</div></div>`;
 
   const track = root.querySelector('.track');
   const thumbs = [...root.querySelectorAll('.thumb')];
   const size = thumbs.length;
   const back = root.querySelector('.backPage');
-  back.textContent = album ? '‹ Profil ' + character.name : '‹ Katalog';
+  back.textContent = album ? '‹ ' + character.name + '’s profile' : '‹ Discover';
   let selected = initial;
   let frame = 0;
 
@@ -76,11 +77,11 @@ function showCharacter(view, character, initial) {
     selected = index;
     root.querySelector('.counter').textContent = (index + 1) + ' / ' + size;
     thumbs.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
-    back.href = album ? path('profil', character, index) : '#katalog';
+    back.href = album ? path('profile', character, index) : '#discover';
     if (album) {
       root.querySelector('.shots').textContent = character.captions[index];
     } else {
-      root.querySelector('.openAlbum').href = path('galeri', character, index);
+      root.querySelector('.openAlbum').href = path('gallery', character, index);
       root.querySelector('.openChat').href = path('chat', character, index);
     }
     const hash = path(view, character, index);
@@ -128,7 +129,9 @@ export function startCatalog(onChat) {
   function render() {
     dispose();
     dispose = () => {};
-    const [view, id, position] = location.hash.slice(1).split('/');
+    const [rawView, id, position] = location.hash.slice(1).split('/');
+    const view = ({profil: 'profile', galeri: 'gallery', katalog: 'discover'})[rawView] || rawView;
+    if (view !== rawView) history.replaceState(null, '', '#' + [view, id, position].filter(Boolean).join('/'));
     const character = findCharacter(id);
     const count = character?.photos.length || 1;
     const index = Math.max(0, Math.min(count - 1, (Number.parseInt(position, 10) || 1) - 1));
@@ -136,7 +139,7 @@ export function startCatalog(onChat) {
     root.hidden = chat;
     document.getElementById('conversation').hidden = !chat;
     if (chat) onChat(character, index);
-    else if (character && ['profil', 'galeri'].includes(view)) showCharacter(view, character, index);
+    else if (character && ['profile', 'gallery'].includes(view)) showCharacter(view, character, index);
     else showCatalog();
     window.scrollTo(0, 0);
   }

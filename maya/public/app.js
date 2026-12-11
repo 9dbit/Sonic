@@ -19,17 +19,29 @@ function session(id = character.id) {
   return sessions.get(id);
 }
 
-async function post(path, data, signal) {
-  const response = await fetch(path, {method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data), signal});
-  const result = await response.json();
-  if (!response.ok) {
-    if (response.status === 401 && path !== '/api/login') {
-      config = {authorized: false};
-      $('entryText').textContent = result.error;
-      render();
-    }
-    throw Error(result.error || 'Permintaan gagal.');
+let connecting;
+function connect() {
+  if (!connecting) {
+    connecting = post('/api/session', {}).then(result => {
+      config = result;
+      configError = '';
+    }).catch(err => {
+      config = {};
+      configError = 'Couldn’t connect to Terra. Please try again.';
+      throw err;
+    }).finally(() => { connecting = null; render(); });
   }
+  return connecting;
+}
+
+async function post(path, data, signal, renew = true) {
+  const response = await fetch(path, {method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data), signal});
+  if (response.status === 401 && renew && ['/api/chat', '/api/call'].includes(path)) {
+    await connect();
+    return post(path, data, signal, false);
+  }
+  const result = await response.json();
+  if (!response.ok) throw Error(result.error || 'The request failed. Please try again.');
   return result;
 }
 
@@ -49,12 +61,8 @@ function add(id, role, text, source) {
 function render() {
   const state = session();
   const authorized = Boolean(config.authorized);
-  $('room').hidden = $('settings').hidden = !authorized;
-  $('access').hidden = authorized;
-  if (!authorized) {
-    if (configError) $('entryText').textContent = configError;
-    return;
-  }
+  $('connection').textContent = authorized ? '' : configError || 'Connecting…';
+  $('retry').hidden = !configError;
   if (!config.live && deviceAvailable && config.qwen) state.provider = 'device';
   const messages = $('messages');
   messages.replaceChildren();
@@ -68,16 +76,16 @@ function render() {
     const line = document.createElement('div');
     line.className = 'bubble ' + message.role;
     const who = document.createElement('small');
-    who.textContent = (message.role === 'user' ? 'Kamu' : character.name) + (message.source === 'voice' ? ' · panggilan' : '');
+    who.textContent = (message.role === 'user' ? 'You' : character.name) + (message.source === 'voice' ? ' · voice' : '');
     line.append(who, document.createTextNode(message.text));
     messages.append(line);
   }
   messages.scrollTop = messages.scrollHeight;
   $('send').disabled = $('message').disabled = busy || !config.qwen;
   $('phone').disabled = $('video').disabled = busy || !(state.provider === 'device' ? config.qwen && deviceAvailable : config.live);
-  $('settings').disabled = busy;
-  $('voiceHint').textContent = config.live ? 'Panggilan maksimal lima menit. Mikrofon aktif setelah kamu memberi izin.' :
-    deviceAvailable && config.qwen ? 'Qwen tersedia dengan suara perangkat.' : 'Model suara belum terhubung.';
+  $('settings').disabled = busy || !authorized;
+  $('voiceHint').textContent = config.live ? 'Calls last up to five minutes. Allow microphone access when you’re ready.' :
+    deviceAvailable && config.qwen ? 'Use your device’s voice for turn-by-turn calls.' : authorized ? 'Voice calls are currently unavailable.' : '';
   const select = $('engine');
   select.options[0].disabled = select.options[1].disabled = !config.live;
   select.options[2].disabled = !deviceAvailable || !config.qwen;
@@ -86,42 +94,23 @@ function render() {
 function openChat(next, index) {
   const changed = next.id !== character.id;
   character = next;
-  document.title = 'Obrolan ' + next.name + ' · Ruang Temu';
-  $('backProfile').href = '#profil/' + next.id + '/' + (index + 1);
-  $('backProfile').textContent = '‹ Profil ' + next.name;
-  $('roomPhoto').src = next.photos[index]; $('roomPhoto').alt = 'Potret ' + next.name;
+  document.title = 'Chat with ' + next.name + ' · Terra';
+  $('backProfile').href = '#profile/' + next.id + '/' + (index + 1);
+  $('backProfile').textContent = '‹ ' + next.name + '’s profile';
+  $('roomPhoto').src = next.photos[index]; $('roomPhoto').alt = 'Portrait of ' + next.name;
   $('roomName').textContent = next.name;
-  $('messageLabel').textContent = 'Pesan untuk ' + next.name;
-  $('message').placeholder = 'Tulis ke ' + next.name + '…';
-  $('memoryLabel').textContent = 'Catatan untuk ' + next.name;
-  $('phone').textContent = 'Telepon ' + next.name;
+  $('messageLabel').textContent =  'Message for ' + next.name;
+  $('message').placeholder = 'Message ' + next.name + '…';
+  $('memoryLabel').textContent = 'Notes for ' + next.name;
+  $('phoneLabel').textContent = 'Call ' + next.name;
   if (changed) { $('notice').textContent = ''; $('message').value = ''; }
   render();
+  if (!config.authorized) connect().catch(() => {});
 }
 
-async function boot() {
-  const response = await fetch('/api/config');
-  if (!response.ok) throw Error('Konfigurasi tidak tersedia.');
-  config = await response.json();
-  configError = '';
-  render();
-}
-
-const invite = new URLSearchParams(location.hash.slice(1)).get('invite');
-if (invite) {
-  $('invite').value = invite;
-  history.replaceState(null, '', location.pathname + location.search + '#chat/maya/1');
-}
+if (location.hash.startsWith('#invite=')) history.replaceState(null, '', '#chat/maya/1');
 startCatalog(openChat);
-boot().catch(() => { configError = 'Server belum dapat dijangkau. Muat ulang halaman.'; render(); });
-$('entry').onsubmit = async event => {
-  event.preventDefault();
-  try {
-    await post('/api/login', {code: $('invite').value});
-    $('invite').value = $('entryText').textContent = '';
-    await boot();
-  } catch (err) { $('entryText').textContent = err.message; }
-};
+$('retry').onclick = () => { configError = ''; render(); connect().catch(() => {}); };
 
 $('composer').onsubmit = async event => {
   event.preventDefault();
@@ -131,7 +120,7 @@ $('composer').onsubmit = async event => {
   const previous = structuredClone(session(id));
   busy = true; $('message').value = '';
   add(id, 'user', text, 'chat'); render();
-  $('notice').textContent = name + ' sedang menjawab…';
+  $('notice').textContent = name + ' is typing…';
   const start = performance.now();
   try {
     const result = await post('/api/chat', context(id));
@@ -153,10 +142,10 @@ function begin(mode) {
   const {id, name} = character;
   const provider = session(id).provider;
   const dial = provider === 'device' ? deviceCall : call;
-  $('callPhoto').src = character.photos[0]; $('callPhoto').alt = 'Potret ' + name;
+  $('callPhoto').src = character.photos[0]; $('callPhoto').alt = 'Portrait of ' + name;
   $('callPhoto').hidden = false; $('callArt').hidden = true;
   $('avatarStyle').hidden = id !== 'maya' || mode !== 'avatar';
-  $('avatarStyle').textContent = 'Gunakan avatar 2D';
+  $('avatarStyle').textContent = 'Use animated avatar';
   dial({mode, provider, name, context: context(id), post, finish: (lines, summary) => {
     cancelAnimationFrame(animateFrame);
     for (const line of lines) add(id, line.role, line.text, 'voice');
@@ -171,7 +160,7 @@ $('avatarStyle').onclick = () => {
   const canvas = $('callArt');
   canvas.hidden = !canvas.hidden;
   $('callPhoto').hidden = !canvas.hidden;
-  $('avatarStyle').textContent = canvas.hidden ? 'Gunakan avatar 2D' : 'Tampilkan potret';
+  $('avatarStyle').textContent = canvas.hidden ? 'Use animated avatar' : 'Show portrait';
   cancelAnimationFrame(animateFrame);
   if (canvas.hidden) return;
   drawAvatar ||= portrait(canvas);
@@ -186,7 +175,7 @@ $('avatarStyle').onclick = () => {
   }
   animateFrame = requestAnimationFrame(frame);
 };
-$('phone').onclick = () => begin('suara');
+$('phone').onclick = () => begin('voice');
 $('video').onclick = () => begin('avatar');
 $('settings').onclick = () => {
   if (busy) return;
@@ -197,22 +186,23 @@ $('settings').onclick = () => {
 $('save').onclick = () => {
   Object.assign(session(), {provider: $('engine').value, persist: $('remember').checked, memory: $('memory').value.trim()});
   persist(session(), character.id);
-  $('options').close(); render(); $('notice').textContent = 'Pengaturan disimpan.';
+  $('options').close(); render(); $('notice').textContent = 'Settings saved.';
 };
 $('clear').onclick = () => {
-  if (!confirm('Hapus semua obrolan dan catatan ' + character.name + ' di perangkat ini?')) return;
+  if (!confirm('Clear your conversation and notes for ' + character.name + ' on this device?')) return;
   Object.assign(session(), {history: [], memory: ''}); persist(session(), character.id);
   $('options').close(); render();
 };
 $('export').onclick = () => {
   const blob = new Blob([JSON.stringify({version:1, results:reports}, null, 2)], {type:'application/json'});
   const url = URL.createObjectURL(blob), link = document.createElement('a');
-  link.href = url; link.download = 'maya-ringkasan-uji.json'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  link.href = url; link.download = 'terra-session-summary.json'; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 $('logout').onclick = async () => {
   try {
+    if (!confirm('End this session and erase saved history for every companion on this device?')) return;
     await post('/api/logout', {});
     for (const item of characters) persist({persist: false}, item.id);
-    sessions.clear(); location.reload();
+    sessions.clear(); location.hash = 'discover'; location.reload();
   } catch (err) { $('options').close(); $('notice').textContent = err.message; }
 };

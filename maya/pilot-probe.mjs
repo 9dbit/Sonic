@@ -5,14 +5,14 @@ export async function probe(url,token){
     try{
       const res=await fetch(url+'/v1/chat/completions',{method:'POST',headers,
         body:JSON.stringify({model:'maya-qwen',messages:[
-          {role:'system',content:'Jawab singkat dalam bahasa Indonesia. Ikuti koreksi terbaru.'},
-          {role:'user',content:'Presentasiku hari Jumat.'},
-          {role:'assistant',content:'Oke, hari Jumat.'},
-          {role:'user',content:'Koreksi: jadinya Senin. Presentasiku hari apa?'}
+          {role:'system',content:'Reply briefly in English. Follow the most recent correction.'},
+          {role:'user',content:'My presentation is on Friday.'},
+          {role:'assistant',content:'Friday it is.'},
+          {role:'user',content:'Correction: it moved to Monday. What day is my presentation?'}
         ],temperature:0,max_tokens:32}),signal:AbortSignal.timeout(55000)});
       if(res.ok){
         const t=(await res.json()).choices?.[0]?.message?.content||'';
-        console.info('maya-pilot-probe',JSON.stringify({status:200,hasReply:!!t.trim(),recalledCorrection:/senin/i.test(t)}));return;
+        console.info('maya-pilot-probe',JSON.stringify({status:200,hasReply:!!t.trim(),recalledCorrection:/monday/i.test(t)}));return;
       }
       console.info('maya-pilot-probe HTTP',res.status);
     }catch{console.info('maya-pilot-probe waiting');}

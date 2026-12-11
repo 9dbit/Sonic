@@ -65,14 +65,14 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   margin: auto;
 }
 
-#access, #options {
+#options {
   background: var(--card);
   padding: 24px;
   border: 1px solid var(--border);
   border-radius: 16px;
 }
 
-#access h2, dialog h2 {
+dialog h2 {
   font-size: 26px;
   margin: 0 0 18px;
 }
@@ -118,13 +118,13 @@ input:not([type=checkbox]), select, textarea {
   color: white;
 }
 
-.fine, #notice, #entryText {
+.fine, #notice {
   color: #c4bfd2;
   font-size: 13px;
   margin: 10px 0;
 }
 
-#entryText:empty,#notice:empty {
+#notice:empty {
   margin: 0;
 }
 
@@ -258,4 +258,79 @@ dialog::backdrop {
 
 #avatarStyle,#play {
   margin-top: 10px;
+}
+
+/* The orbit illustration and the product icons are delivered as raster artwork. */
+:root {
+  --card: #181822;
+  --border: #343446;
+  --accent: #beb4ff;
+  --button: linear-gradient(112deg,#4d58bf,#66409d);
+}
+body,.app { background: #0b0b13; }
+.app { width: min(100%,1080px); }
+.bar { height: 62px; border-color: #272633; }
+.word { gap: 7px; font-size: 28px; letter-spacing: -.065em; line-height: 1; }
+.brandmark { width: 36px; height: 36px; object-fit: contain; }
+.headerNav { color: #e0ddf0; text-decoration: none; font-size: 13px; font-weight: 650; }
+.terraHero {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: flex; align-items: center; min-height: 220px;
+  margin-bottom: 24px; border: 1px solid #353046; border-radius: 18px;
+  background: #070612;
+}
+.terraHero::before {
+  content: ''; position: absolute; z-index: -1; inset: 0;
+  background: url('/art/orbit.webp') right center / auto 115% no-repeat;
+}
+.heroCopy { padding: 24px; }
+.heroCopy h1 { font-size: clamp(35px, 5.7vw, 74px); line-height: .97; letter-spacing: -.065em; }
+.heroCopy h1 em { font-family: Georgia,'Times New Roman',serif; color: #e3d7ff; font-weight: 400; letter-spacing: -.06em; }
+.heroCopy p { margin-top: 14px; color: #d5d0e6; font-size: 13px; line-height: 1.5; }
+.head h2 { font-size: 26px; }.head p,.small {color: #b4afc6;}
+.pill { min-height: 35px; padding: 6px 13px; }
+.pill.on { color: #151121; background: #d0c4ff; border-color: #d0c4ff; }
+.card { border-radius: 16px; }
+.cardcopy { left: 13px; bottom: 14px; }
+.piccount { font-weight: 550; padding: 3px 7px; }
+.profileActions a,#phone { display: inline-flex; align-items: center; gap: 7px; min-height: 46px; }
+.actionArt { display: inline-block; width: 27px; height: 27px; object-fit: contain; }
+.profileActions .galleryLink,.profileActions .back,#phone { padding: 7px 12px; }
+#phone + .light { min-height: 46px; }
+#conversation .chatHeader {
+  position: relative; overflow: hidden; isolation: isolate; min-height: 100px;
+  border-radius: 17px; border: 1px solid #3d3556;
+  padding: 15px; margin: 14px 0; background: #10101e;
+}
+.chatHeader::before {
+  content: ''; position: absolute; z-index: -1; inset: 0;
+  background: url('/art/orbit.webp') right 50% / auto 165% no-repeat;
+  opacity: .65;
+}
+.chatHeader img { border: 1px solid #83779a; }
+.welcome { max-width: 88%; width: fit-content; padding: 14px 17px; color: #e5def5; background: #222130; border-radius: 16px 16px 16px 4px; }
+#connection { color: #d3cade; font-size: 13px; }
+#connection:empty { display: none; }
+dialog::backdrop { backdrop-filter: blur(5px); }
+#options { box-shadow: 0 20px 80px #0008; }
+@media(max-width:689px) {
+  .bar { padding-inline: 16px; }
+  .body { padding-inline: 16px; }
+  .terraHero { min-height: 165px; margin-bottom: 20px; }
+  .terraHero::before { background-size: auto 112%; background-position: right 50%; }
+  .heroCopy { padding: 17px 14px; }
+  .heroCopy p { font-size: 11px; margin-top: 10px; }
+  .gallery .scene { max-height: 58svh; }
+}
+@media(max-width:355px) {
+  .terraHero::before { background-position: right -24px center; }
+  .heroCopy h1 {font-size: 31px;}
+}
+@media(min-width:690px) {
+  .heroCopy { padding: 36px; }
+  .terraHero { min-height: 275px; }
+  .heroCopy p { font-size: 15px; }
+  .terraHero::before { background-size: auto 148%; }
+  .cardcopy h2 { font-size: 29px; }
+  .identity h1 { font-size: 54px; }
 }

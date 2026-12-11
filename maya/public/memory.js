@@ -12,14 +12,13 @@ export function persist(state,id='maya'){
   try{if(state.persist)localStorage.setItem(key,JSON.stringify(state));else localStorage.removeItem(key);}catch{}
 }
 export function updateDiary(memory,text){
-  const days=/\b(senin|selasa|rabu|kamis|jum[’']?at|sabtu|minggu)\b/ig;
+  const days=/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b/ig;
   const day=[...text.matchAll(days)].at(-1)?.[1];
-  const topic=/presentasi/i.test(text);
-  const prior=/^Presentasi: .*$/im.test(memory);
-  if(!day || /\?\s*$/.test(text) || !(topic || (prior && /jadi|ganti|pindah|undur|maju|koreksi/i.test(text))))return memory;
-  const clean=day.toLowerCase().replace(/[’']/g,'');
-  const note='Presentasi: '+clean.charAt(0).toUpperCase()+clean.slice(1)+'.';
-  return (prior?memory.replace(/^Presentasi: .*$/im,note):[memory,note].filter(Boolean).join('\n')).slice(0,1000);
+  const previous=/^(?:Presentation|Presentasi): .*$/im;
+  const correction=/\b(moved|changed|rescheduled|actually|instead|correction|now)\b/i;
+  if (!day || /\?\s*$/.test(text) || !(/\bpresentation\b/i.test(text) || (previous.test(memory) && correction.test(text)))) return memory;
+  const note='Presentation: '+day[0].toUpperCase()+day.slice(1).toLowerCase()+'.';
+  return (previous.test(memory)?memory.replace(previous,note):[memory,note].filter(Boolean).join('\n')).slice(0,1000);
 }
 export function transcript(events){
   const runs=[];

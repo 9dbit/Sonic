@@ -1,47 +1,41 @@
 <!doctype html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#101018">
-  <title>Ruang Temu · Katalog karakter</title>
+  <meta name="theme-color" content="#090914">
+  <title>Discover companions · Terra</title>
+  <link rel="icon" type="image/webp" href="/art/mark.webp">
   <link rel="stylesheet" href="/catalog.css">
   <link rel="stylesheet" href="/ui.css">
 </head>
 <body>
   <div class="app">
-    <header class="bar">
-      <a class="word" href="#katalog"><svg class="brandmark" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 1v22M1 12h22M4.2 4.2l15.6 15.6M4.2 19.8 19.8 4.2"/><circle cx="12" cy="12" r="3"/></svg>Ruang Temu</a>
-      <span class="tag">Karakter AI</span>
-    </header>
+    <header class="bar"><a class="word" href="#discover" aria-label="Terra home"><img class="brandmark" src="/art/mark.webp" alt="">Terra</a><a class="headerNav" href="#discover">Discover</a></header>
     <main id="catalog" class="body"></main>
-    <section id="conversation" class="body" aria-label="Percakapan karakter" hidden>
-      <div class="navrow"><a id="backProfile" class="back" href="#profil/maya/1">‹ Profil Maya</a><button id="settings" class="back" hidden>Pengaturan</button></div>
-      <div class="chatHeader"><img id="roomPhoto" alt=""><div><p class="eyebrow">Ruang percakapan</p><h1 id="roomName">Maya</h1></div></div>
-      <section id="access" hidden><h2>Masuk dengan undangan</h2>
-        <form id="entry"><label for="invite">Kode penguji</label><input id="invite" type="password" autocomplete="off" required maxlength="160"><p class="fine">Teks diproses oleh model saat kamu chat. Saat menelepon, audio dikirim ke penyedia suara yang dipilih.</p><button class="primary">Masuk ke sesi</button></form>
-        <p id="entryText" role="status"></p>
-      </section>
-      <section id="room" hidden>
-        <div id="messages" class="messages" role="log" aria-live="polite"></div><p id="notice" role="status"></p>
-        <form id="composer"><label class="sr" id="messageLabel" for="message">Pesan</label><input id="message" maxlength="600" required autocomplete="off"><button id="send" aria-label="Kirim pesan">↑</button></form>
-        <div class="callbar"><button id="phone" class="primary">Telepon</button><button id="video" class="light">Panggilan avatar</button></div>
+    <section id="conversation" class="body" aria-label="Conversation" hidden>
+      <div class="navrow"><a id="backProfile" class="back" href="#profile/maya/1">‹ Maya’s profile</a><button id="settings" class="back">Settings</button></div>
+      <div class="chatHeader"><img id="roomPhoto" alt=""><div><p class="eyebrow">Conversation</p><h1 id="roomName">Maya</h1></div></div>
+      <section id="room">
+        <div id="messages" class="messages" role="log" aria-live="polite"></div><p id="notice" role="status"></p><p id="connection" role="status"></p><button id="retry" class="light" hidden>Reconnect</button>
+        <form id="composer"><label class="sr" id="messageLabel" for="message">Message</label><input id="message" maxlength="600" required autocomplete="off"><button id="send" aria-label="Send message">↑</button></form>
+        <div class="callbar"><button id="phone" class="primary"><img class="actionArt" src="/art/voice.webp" alt=""><span id="phoneLabel">Voice call</span></button><button id="video" class="light">Avatar call</button></div>
         <p id="voiceHint" class="fine"></p>
       </section>
     </section>
   </div>
   <dialog id="options">
-    <form method="dialog"><button class="close" aria-label="Tutup">×</button></form><h2>Pengaturan sesi</h2>
-    <label for="engine">Model panggilan</label><select id="engine"><option value="live">GPT-Live 1.1</option><option value="realtime">GPT-Realtime 2.1</option><option value="device">Qwen · suara perangkat (bergiliran)</option></select>
-    <label class="toggle"><input id="remember" type="checkbox"> Simpan riwayat karakter ini di perangkat</label><p class="fine">Jika dimatikan, riwayat tersimpan karakter ini dihapus. Obrolan aktif tersedia selama tab terbuka.</p>
-    <label id="memoryLabel" for="memory">Catatan</label><textarea id="memory" maxlength="1000" rows="3"></textarea>
-    <button id="save" class="primary">Simpan pengaturan</button><button id="clear" class="light">Hapus percakapan dan catatan</button><button id="export" class="light">Unduh ringkasan uji</button><button id="logout" class="light">Keluar dari sesi</button>
+    <form method="dialog"><button class="close" aria-label="Close settings">×</button></form><h2>Session settings</h2>
+    <label for="engine">Call audio</label><select id="engine"><option value="live">GPT-Live 1.1</option><option value="realtime">GPT-Realtime 2.1</option><option value="device">Qwen · device voice</option></select>
+    <label class="toggle"><input id="remember" type="checkbox"> Remember this companion on this device</label><p class="fine">Turn this off to erase saved history. Your current conversation stays open in this tab.</p>
+    <label id="memoryLabel" for="memory">Notes</label><textarea id="memory" maxlength="1000" rows="3"></textarea>
+    <button id="save" class="primary">Save settings</button><button id="clear" class="light">Clear this conversation and notes</button><button id="export" class="light">Download session summary</button><button id="logout" class="light">End session and clear device history</button>
   </dialog>
   <dialog id="calling">
     <div class="call-art"><img id="callPhoto" alt=""><canvas id="callArt" width="640" height="700" hidden></canvas></div>
-    <div class="call-content"><span class="eyebrow" id="callEngine"></span><h2 id="callTitle">Panggilan</h2><p id="callState" role="status"></p><p id="clock">00:00 / 05:00</p><p id="captions" aria-live="off"></p>
-      <div class="callbar"><button id="deviceTalk" class="light" hidden>Tekan untuk bicara</button><button id="mute" class="light">Matikan mikrofon</button><button id="end" class="hang">Akhiri</button></div>
-      <button id="avatarStyle" class="light" hidden>Gunakan avatar 2D</button><button id="play" class="light" hidden>Aktifkan speaker</button>
+    <div class="call-content"><span class="eyebrow" id="callEngine"></span><h2 id="callTitle">Call</h2><p id="callState" role="status"></p><p id="clock">00:00 / 05:00</p><p id="captions" aria-live="off"></p>
+      <div class="callbar"><button id="deviceTalk" class="light" hidden>Tap to talk</button><button id="mute" class="light">Mute microphone</button><button id="end" class="hang">End call</button></div>
+      <button id="avatarStyle" class="light" hidden>Use animated avatar</button><button id="play" class="light" hidden>Enable speaker</button>
     </div>
   </dialog>
   <audio id="audio" autoplay playsinline></audio><script type="module" src="/app.js"></script>

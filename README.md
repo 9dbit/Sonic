@@ -1,42 +1,26 @@
-# AI Companion
+# Terra
 
-Proyek aplikasi pendamping AI dengan karakter yang bisa diajak bermain peran, mengingat percakapan, serta melanjutkan obrolan dari teks ke panggilan suara atau video. UI dan titik masuk aplikasi akan dikembangkan sendiri di proyek ini. Repositori `9dbit/Sonic` sementara menampung proyek di branch `project/ai-companion`.
+Terra is an English-language AI companion app. Discover Maya, Alina, Nara and Kira, explore three portraits per companion, and continue from a profile into a text or voice conversation. Each companion has independent notes and history. Visitors can enable on-device history in session settings.
 
-## Kode yang sudah tersedia
+## Run the app
 
-Empat submodule berikut berisi kode sumber untuk dievaluasi. Git mengunci masing-masing pada satu commit. Keempatnya dapat diambil bersama untuk evaluasi. Prototipe Maya memiliki aplikasi dan server sendiri.
+Use Node.js 22 or newer. Run `node maya/server.mjs` or build the included Dockerfile. The default port is 8080. The application creates an anonymous session when a visitor opens a conversation. Same-origin session, chat and call endpoints have rate limits. Provider credentials stay on the server.
 
-| Direktori | Kegunaan untuk proyek | Lisensi kode utama |
+The twelve approved portraits live in the application volume at `/data/ruang-temu-photo-v1`. For a local installation, set `MAYA_CATALOG_DIR` to a directory containing that release’s portraits. `maya/catalog-manifest.json` lists the filenames, sizes and SHA-256 digests validated at startup. The catalog artwork and rendered product icons ship with the application.
+
+- `QWEN_BASE_URL` points to the private llama.cpp endpoint serving the alias `maya-qwen`. Configure `QWEN_TOKEN` if the endpoint requires a token.
+- `OPENAI_API_KEY` enables the live and realtime WebRTC providers. Supported browsers can alternatively use device speech recognition and synthesis with Qwen. Calls have a five-minute limit and request microphone permission when started.
+- The legacy profile and gallery links resolve to their English routes. Existing on-device Maya conversations remain available on the same origin.
+
+## Source references
+
+The four references are pinned Git submodules. Clone the project with `git clone --single-branch --branch project/ai-companion --recurse-submodules https://github.com/9dbit/Sonic.git`. Use `git submodule update --init --recursive` after a branch update.
+
+| Reference | Area | License |
 | --- | --- | --- |
-| [Agnai](companions/agnai) | Katalog karakter, roleplay, dan lorebook | AGPL-3.0 |
-| [HerAndHim](companions/herandhim) | Memori percakapan dan selfie karakter | AGPL-3.0 |
-| [YuriOS](companions/yurios) | Karakter dengan memori, suara, dan avatar | Apache-2.0 |
-| [LiveKit Agents](companions/livekit-agents) | Panggilan suara dan video. Contoh avatar ada di `examples/avatar/` | Apache-2.0 untuk framework |
+| [Agnai](companions/agnai) | Characters, roleplay and lorebooks | AGPL-3.0 |
+| [HerAndHim](companions/herandhim) | Conversation memory and character selfies | AGPL-3.0 |
+| [YuriOS](companions/yurios) | Memory, voice and avatars | Apache-2.0 |
+| [LiveKit Agents](companions/livekit-agents) | Voice and video agents | Apache-2.0 |
 
-Lisensi dan atribusi tersedia di setiap submodule. Model, aset, dan layanan eksternal mengikuti ketentuan sumber masing-masing.
-
-## Mengambil proyek
-
-```sh
-git clone --single-branch --branch project/ai-companion --recurse-submodules https://github.com/9dbit/Sonic.git ai-companion
-cd ai-companion
-git submodule status --recursive
-```
-
-Setelah mengambil pembaruan branch, jalankan `git submodule update --init --recursive` untuk memakai versi yang tercatat pada commit tersebut.
-
-## Prototipe Maya
-
-Aplikasi mandiri ada di `maya/`. Jalankan dengan Node.js 22 atau lebih baru dan `node maya/server.mjs`. Server memakai `PORT` (default 8080). Dockerfile hanya menyertakan aplikasi Maya.
-
-- `MAYA_TEST_CODE` membuka akses penguji. Gunakan rahasia acak di server. Tautan dapat membawa kode pada fragmen `#invite=...` yang dihapus dari bilah alamat setelah dibaca.
-- `QWEN_BASE_URL` mengarah ke llama.cpp server privat dengan alias `maya-qwen`. Pilot memakai Qwen2.5-1.5B-Instruct Q4_K_M. Chat dan panggilan membaca riwayat serta catatan yang sama.
-- `OPENAI_API_KEY` mengaktifkan dua koneksi WebRTC. GPT-Live 1.1 memakai `/v1/live/sessions`. GPT-Realtime 2.1 memakai `/v1/realtime/calls`. Kunci hanya digunakan oleh server. Untuk pembanding, Qwen juga dapat memakai pengenal suara peramban dan sintesis perangkat secara bergiliran jika tersedia.
-- Avatar 2D orisinal mengikuti amplitudo keluaran audio. Panggilan memakai mikrofon penguji. Durasi sesi di UI dibatasi lima menit. Browser menyimpan transkrip lintas kunjungan hanya jika penguji mengaktifkannya.
-- Masuk, katakan dalam chat bahwa presentasi hari Jumat, lalu koreksi menjadi Senin saat menelepon. Kembali ke chat dan tanyakan harinya. Catatan bisa disunting atau dihapus melalui Pengaturan. Ringkasan uji mencakup durasi panggilan dan estimasi jeda suara serta interupsi di sisi perangkat. Ringkasan dapat diunduh tanpa isi percakapan.
-
-## Katalog Ruang Temu
-
-Halaman utama menampilkan Maya, Alina, Nara, dan Kira. Setiap karakter memiliki tiga foto, galeri, serta riwayat chat dan memori sendiri. Riwayat dari pilot awal tetap terbaca pada profil Maya.
-
-Staging menyimpan dua belas WebP di volume aplikasi pada `/data/ruang-temu-photo-v1`. Untuk menjalankan server di mesin lain, sediakan set aset rilis yang sama dan arahkan `MAYA_CATALOG_DIR` ke direktori tersebut. Nama, ukuran, dan SHA-256 setiap berkas tercantum di `maya/catalog-manifest.json`. Server memeriksa setiap aset sebelum menerima permintaan.
+Each submodule carries its own license and attribution. Models, assets and external services have their own terms.

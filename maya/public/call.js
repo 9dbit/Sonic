@@ -11,7 +11,7 @@ function waitIce(pc){
     const timer=setTimeout(done,4500);pc.addEventListener('icegatheringstatechange',check);
   });
 }
-export function endCall(reason='Panggilan selesai.'){
+export function endCall(reason='Call ended.'){
   const s=active;if(!s)return;
   active=null;s.controller.abort();clearInterval(s.clock);clearInterval(s.sampleTimer);clearTimeout(s.timeout);clearTimeout(s.disconnect);
   s.stream?.getTracks().forEach(t=>t.stop());s.pc?.close();audio.pause();audio.srcObject=null;
@@ -20,13 +20,13 @@ export function endCall(reason='Panggilan selesai.'){
 }
 function handleEvent(s,event){
   if(active!==s)return;
-  if(event.type==='error'||event.type==='session.failed')return endCall('Model suara melaporkan gangguan.');
+  if(event.type==='error'||event.type==='session.failed')return endCall('The voice provider lost the connection.');
   if(event.type==='session.started'||(s.provider==='realtime' && event.type==='session.created')){
     if(s.start)return;
-    s.start=Date.now();clearTimeout(s.timeout);el('callState').textContent='Tersambung. Kamu bisa langsung bicara.';
+    s.start=Date.now();clearTimeout(s.timeout);el('callState').textContent='Connected. Go ahead and speak.';
     s.clock=setInterval(()=>{
       const t=Math.floor((Date.now()-s.start)/1000);
-      if(t>=300)return endCall('Batas lima menit tercapai.');
+      if(t>=300)return endCall('Your five-minute call has ended.');
       el('clock').textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')+' / 05:00';
     },250);return;
   }
@@ -48,7 +48,7 @@ function handleEvent(s,event){
   if(event.event_id)s.seen.add(event.event_id);
   const time=Number.isFinite(start)?start:performance.now()-s.base;
   s.events.push({role,text,time,end:Number.isFinite(end)?end:time,order:s.events.length});
-  el('captions').textContent=(role==='user'?'Kamu · ':s.name+' · ')+transcript(s.events.slice(-15)).at(-1)?.text.slice(-130);
+  el('captions').textContent=(role==='user'?'You · ':s.name+' · ')+transcript(s.events.slice(-15)).at(-1)?.text.slice(-130);
 }
 export function voiceLevel(){
   return active?.outputLevel||0;
@@ -58,21 +58,21 @@ export async function call({mode,provider,context,post,finish,name='Maya'}){
   const s={mode,provider,finish,name,stats:timings(),controller:new AbortController(),events:[],seen:new Set(),positions:new Map(),base:performance.now()};
   active=s;
   panel.querySelector('.call-art').hidden=mode!=='avatar';
-  el('deviceTalk').hidden=true;el('play').hidden=true;el('mute').hidden=false;el('mute').disabled=true;el('mute').textContent='Matikan mikrofon';
+  el('deviceTalk').hidden=true;el('play').hidden=true;el('mute').hidden=false;el('mute').disabled=true;el('mute').textContent='Mute microphone';
   el('callEngine').textContent=provider==='live'?'GPT-Live 1.1':'GPT-Realtime 2.1';
-  el('callTitle').textContent=(mode==='avatar'?'Avatar ':'Telepon ')+name;
+  el('callTitle').textContent=(mode==='avatar'?'Avatar call with ':'Call ')+name;
   el('captions').textContent='';el('clock').textContent='00:00 / 05:00';
-  el('callState').textContent='Meminta izin mikrofon…';panel.showModal();
+  el('callState').textContent='Waiting for microphone access…';panel.showModal();
   try {
-    if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection)throw Error('Peramban ini memerlukan HTTPS dan dukungan WebRTC.');
+    if(!navigator.mediaDevices?.getUserMedia||!window.RTCPeerConnection)throw Error('This call needs a secure connection and a browser with WebRTC.');
     const AC=window.AudioContext||window.webkitAudioContext;
     if(AC){s.ac=new AC();s.ac.resume().catch(()=>{});}
     const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
     if(active!==s){stream.getTracks().forEach(t=>t.stop());return;}
     s.stream=stream;if(s.ac)s.input=meter(s.ac,stream);
     s.sampleTimer=setInterval(()=>{s.outputLevel=s.output?.()||0;if(s.start && s.input && s.output)s.stats.sample(performance.now(),s.input(),s.outputLevel);},40);
-    el('mute').disabled=false;el('callState').textContent='Menghubungkan ke model…';
-    s.timeout=setTimeout(()=>endCall('Model tidak tersambung dalam batas waktu.'),42000);
+    el('mute').disabled=false;el('callState').textContent='Connecting your call…';
+    s.timeout=setTimeout(()=>endCall('The call timed out. Please try again.'),42000);
     const pc=new RTCPeerConnection();s.pc=pc;
     for(const t of stream.getAudioTracks())pc.addTrack(t,stream);
     pc.ontrack=e=>{
@@ -84,19 +84,19 @@ export async function call({mode,provider,context,post,finish,name='Maya'}){
     pc.onconnectionstatechange=()=>{
       if(active!==s)return;
       clearTimeout(s.disconnect);
-      if(pc.connectionState==='failed')endCall('Koneksi panggilan terputus.');
-      if(pc.connectionState==='disconnected')s.disconnect=setTimeout(()=>endCall('Koneksi panggilan terputus.'),5000);
+      if(pc.connectionState==='failed')endCall('The call disconnected.');
+      if(pc.connectionState==='disconnected')s.disconnect=setTimeout(()=>endCall('The call disconnected.'),5000);
     };
     const dc=pc.createDataChannel('oai-events');
     dc.onmessage=e=>{try{handleEvent(s,JSON.parse(e.data));}catch{}};
-    dc.onclose=()=>{if(active===s)endCall('Sesi suara telah ditutup.');};
+    dc.onclose=()=>{if(active===s)endCall('The voice session ended.');};
     await pc.setLocalDescription(await pc.createOffer());await waitIce(pc);
     if(active!==s)return;
     const {sdp}=await post('/api/call',{provider,sdp:pc.localDescription.sdp,...context},s.controller.signal);
     if(active===s)await pc.setRemoteDescription({type:'answer',sdp});
-  }catch(e){if(active===s)endCall(e.name==='NotAllowedError'?'Izin mikrofon diperlukan untuk berbicara.':e.message||'Panggilan gagal.');}
+  }catch(e){if(active===s)endCall(e.name==='NotAllowedError'?'Allow microphone access to speak.':e.message||'The call could not connect.');}
 }
 el('end').onclick=()=>endCall();panel.oncancel=e=>{e.preventDefault();endCall();};
-el('mute').onclick=()=>{const track=active?.stream?.getAudioTracks()[0];if(track){track.enabled=!track.enabled;el('mute').textContent=track.enabled?'Matikan mikrofon':'Nyalakan mikrofon';}};
-el('play').onclick=async()=>{try{await active?.ac?.resume();await audio.play();el('play').hidden=true;}catch{el('callState').textContent='Speaker belum aktif. Periksa keluaran audio perangkat.';}};
-window.addEventListener('pagehide',()=>endCall('Halaman ditutup.'));
+el('mute').onclick=()=>{const track=active?.stream?.getAudioTracks()[0];if(track){track.enabled=!track.enabled;el('mute').textContent=track.enabled?'Mute microphone':'Unmute microphone';}};
+el('play').onclick=async()=>{try{await active?.ac?.resume();await audio.play();el('play').hidden=true;}catch{el('callState').textContent='Check the speaker output on your device.';}};
+window.addEventListener('pagehide',()=>endCall('Page closed.'));
