@@ -1,0 +1,12 @@
+[submodule "companions/yurios"]
+	path = companions/yurios
+	url = https://github.com/yuri-os/YuriOS.git
+[submodule "companions/agnai"]
+	path = companions/agnai
+	url = https://github.com/agnaistic/agnai.git
+[submodule "companions/herandhim"]
+	path = companions/herandhim
+	url = https://github.com/ericwang915/HerAndHim.git
+[submodule "companions/livekit-agents"]
+	path = companions/livekit-agents
+	url = https://github.com/livekit/agents.git
