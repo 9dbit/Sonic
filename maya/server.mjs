@@ -2,12 +2,16 @@ import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {randomBytes,timingSafeEqual,createHash} from 'node:crypto';
 
-import {prepareCatalogDirectory, importCatalogPhoto} from './catalog-import.mjs';
-await prepareCatalogDirectory();
+import {characters,findCharacter} from './public/characters.mjs';
 
+import {loadCatalogPhotos} from './catalog-photos.mjs';
+
+const photos = await loadCatalogPhotos(process.env.MAYA_CATALOG_DIR || '/data/ruang-temu-photo-v1');
 const publicDir = new URL('./public/', import.meta.url);
-const types = {html:'text/html',js:'text/javascript',css:'text/css'};
-const assets = new Set(['index.html','ui.css','app.js','avatar.js','call.js','memory.js','device.js','levels.js']);
+const types = {html:'text/html',js:'text/javascript',css:'text/css',mjs:'text/javascript',webp:'image/webp'};
+const assets = new Set(['index.html','ui.css','app.js','avatar.js','call.js','memory.js','device.js','levels.js','characters.mjs','catalog.js','catalog.css',
+  ...characters.flatMap(character=>character.photos.map(path=>path.slice(1)))
+]);
 const sessions = new Map();
 const counts = new Map();
 const hour = 3600000;
@@ -15,7 +19,7 @@ const ttl = 12 * hour;
 const code = process.env.MAYA_TEST_CODE || '';
 const apiKey = process.env.OPENAI_API_KEY;
 const localModel = process.env.QWEN_BASE_URL;
-const persona = 'Kamu Maya, karakter AI dewasa berbahasa Indonesia. Jawab secara hangat, singkat, dan natural memakai aku dan kamu. Ikuti koreksi fakta yang paling baru. Kalau belum tahu, tanya. Jangan mengarang kenangan.';
+const style = 'Jawab dalam bahasa Indonesia secara singkat dan natural memakai aku dan kamu. Ikuti koreksi fakta yang paling baru. Kalau belum tahu, tanya. Jangan mengarang kenangan.';
 
 function error(status,message) { return Object.assign(new Error(message),{status}); }
 function quota(key,limit,period) {
@@ -45,6 +49,9 @@ function context(body) {
     .filter(m=>m && ['user','assistant'].includes(m.role) && typeof m.text==='string')
     .map(m=>({role:m.role,content:m.text.slice(-600)}));
   const memory=typeof body.memory==='string'?body.memory.slice(0,1000):'';
+  const character=findCharacter(body.characterId ?? 'maya');
+  if(!character) throw error(400,'Karakter tidak tersedia.');
+  const persona='Kamu '+character.name+', karakter AI dewasa dari '+character.city+'. '+character.role+'. Sifat: '+character.trait+'. '+character.bio+' '+style;
   return {messages,instructions:persona+'\nCatatan pengguna untuk konteks percakapan: '+JSON.stringify(memory)};
 }
 function json(res,status,data) {
@@ -74,7 +81,6 @@ http.createServer(async(req,res)=>{
   res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
   try {
     const path=new URL(req.url,'http://localhost').pathname;
-    if(await importCatalogPhoto(req,res,path)) return;
     const cookie=(req.headers.cookie||'').match(/(?:^|;\s*)maya_pilot=([a-f0-9]{48})(?:;|$)/)?.[1];
     const authorized=(sessions.get(cookie)||0)>Date.now();
     if(req.method==='GET' && path==='/health') return json(res,200,{ok:true});
@@ -83,8 +89,8 @@ http.createServer(async(req,res)=>{
     if(req.method==='GET' && !path.startsWith('/api/')) {
       const file=path==='/'?'index.html':path.slice(1);
       if(!assets.has(file)) throw error(404,'Halaman tidak ditemukan.');
-      const data=await readFile(new URL(file,publicDir));
-      res.writeHead(200,{'Content-Type':types[file.split('.').pop()]+'; charset=utf-8'});return res.end(data);
+      const data=photos.get(path) ?? await readFile(new URL(file,publicDir));
+      res.writeHead(200,{'Content-Type':(file.endsWith('.webp')?types.webp:types[file.split('.').pop()]+'; charset=utf-8')});return res.end(data);
     }
     if(req.method!=='POST'||!path.startsWith('/api/')) throw error(404,'Endpoint tidak ditemukan.');
     const origin=req.headers.origin;

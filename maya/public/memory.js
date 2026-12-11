@@ -1,12 +1,14 @@
-const key='maya.pilot.v1';
-export function initial(){
+const keyFor=id=>id==='maya'?'maya.pilot.v1':'maya.pilot.v1.'+id;
+export function initial(id='maya'){
+  const key=keyFor(id);
   try{
     const v=JSON.parse(localStorage.getItem(key));
     if(v?.persist && Array.isArray(v.history) && typeof v.memory==='string')return {...v,history:v.history.filter(m=>m && ['assistant','user'].includes(m.role) && typeof m.text==='string').slice(-120)};
   }catch{}
   return {history:[],memory:'',persist:false,provider:'live'};
 }
-export function persist(state){
+export function persist(state,id='maya'){
+  const key=keyFor(id);
   try{if(state.persist)localStorage.setItem(key,JSON.stringify(state));else localStorage.removeItem(key);}catch{}
 }
 export function updateDiary(memory,text){

@@ -1,0 +1,429 @@
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  background: #0d0d15;
+  color: #f6f5ff;
+  font-family: system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+
+.app {
+  margin: 0 auto;
+  width: min(100%,920px);
+  min-height: 100svh;
+  background: #101018;
+}
+
+button,a {
+  font: inherit;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,a:focus-visible {
+  outline: 3px solid #c4adff;
+  outline-offset: 3px;
+}
+
+.bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 56px;
+  padding: 0 20px;
+  border-bottom: 1px solid #31313e;
+}
+
+.word {
+  font-size: 18px;
+  font-weight: 730;
+  letter-spacing: -.06em;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.brandmark {
+  font-size: 26px;
+  line-height: 1;
+  color: #b4a3ff;
+}
+
+.bar .tag,.small {
+  color: #bebdd1;
+  font-size: 11px;
+}
+
+.bar .tag {
+  border: 1px solid #353544;
+  border-radius: 15px;
+  padding: 4px 8px;
+}
+
+h1,h2,p {
+  margin: 0;
+}
+
+h1,h2 {
+  letter-spacing: -.055em;
+  line-height: 1.08;
+}
+
+.body {
+  padding: 18px 20px 24px;
+}
+
+.head {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  margin: 0 0 13px;
+}
+
+.eyebrow {
+  color: #bcabff;
+  font-size: 10px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.head h1 {
+  font-size: clamp(30px,5vw,49px);
+}
+
+.head p {
+  color: #b9b8ca;
+  font-size: 12px;
+}
+
+.filters,.thumbs,.navrow,.meta {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.filters {
+  margin: 0 0 13px;
+  flex-wrap: wrap;
+}
+
+.pill,.back,.galleryLink {
+  border: 1px solid #3b3a4c;
+  background: #191923;
+  color: #e5e1f5;
+}
+
+.pill {
+  border-radius: 20px;
+  font-size: 12px;
+  padding: 6px 12px;
+}
+
+.pill.on {
+  border-color: #7162be;
+  background: linear-gradient(110deg,#293567,#402959);
+  color: #f4ecff;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 11px;
+}
+
+.card {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid #3a3749;
+  border-radius: 15px;
+  background: #22222c;
+  aspect-ratio: .81;
+  color: #fff;
+  text-decoration: none;
+}
+
+.card img,.scene img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% var(--focus,7%);
+  display: block;
+}
+
+.card:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg,#0b0b17f5,transparent 49%);
+  pointer-events: none;
+}
+
+.cardcopy {
+  position: absolute;
+  z-index: 1;
+  bottom: 12px;
+  left: 12px;
+  right: 8px;
+}
+
+.cardcopy h2 {
+  font-size: 22px;
+}
+
+.cardcopy span {
+  color: #e4e2ed;
+  font-size: 11px;
+  display: block;
+  margin-top: 3px;
+}
+
+.piccount {
+  position: absolute;
+  z-index: 1;
+  right: 7px;
+  top: 7px;
+  border: 1px solid #ffffff57;
+  border-radius: 10px;
+  background: #101019bd;
+  padding: 3px 6px;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.navrow {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  font-weight: 640;
+  font-size: 12px;
+  gap: 5px;
+  padding: 7px 10px;
+  border-radius: 9px;
+}
+
+.stage {
+  position: relative;
+  border: 1px solid #494358;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #23212d;
+}
+
+.track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.scene {
+  margin: 0;
+  flex: none;
+  width: 100%;
+  scroll-snap-align: center;
+  aspect-ratio: 1.02;
+  overflow: hidden;
+}
+
+.counter {
+  position: absolute;
+  right: 11px;
+  top: 11px;
+  border: 1px solid #ffffff65;
+  border-radius: 15px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 5px 9px;
+  background: #12121dca;
+  pointer-events: none;
+}
+
+.step {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  border: 1px solid #ffffff60;
+  border-radius: 50%;
+  padding: 0;
+  width: 37px;
+  height: 37px;
+  font-size: 23px;
+  background: #11111b9e;
+  color: white;
+  line-height: 1;
+}
+
+.prev {
+  left: 8px;
+}
+
+.next {
+  right: 8px;
+}
+
+.thumbs {
+  margin-top: 9px;
+}
+
+.thumb {
+  border: 2px solid transparent;
+  border-radius: 8px;
+  padding: 0;
+  overflow: hidden;
+  display: block;
+  width: 48px;
+  height: 49px;
+  background: #242332;
+}
+
+.thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 6%;
+}
+
+.thumb[aria-pressed=true] {
+  border-color: #b298ff;
+}
+
+.galleryLink {
+  border-radius: 10px;
+  font-size: 12px;
+  text-decoration: none;
+  background: linear-gradient(110deg,#3e51bd,#663cae);
+  border-color: #897ac4;
+  font-weight: 700;
+  padding: 11px 13px;
+}
+
+.identity {
+  margin: 17px 0 6px;
+}
+
+.identity h1 {
+  font-size: 36px;
+}
+
+.meta {
+  margin: 9px 0;
+}
+
+.meta span {
+  color: #d5c8fc;
+  background: #272137;
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 7px;
+}
+
+.bio {
+  font-size: 13px;
+  color: #d0cede;
+  line-height: 1.5;
+}
+
+.gallery .scene {
+  aspect-ratio: .77;
+  background: #111117;
+}
+
+.gallery .scene img {
+  object-fit: contain;
+}
+
+.gallery h1 {
+  font-size: 30px;
+}
+
+.shots {
+  font-weight: 600;
+  color: #d9d5e7;
+  margin: 12px 0 0;
+  font-size: 13px;
+}
+
+.album-top {
+  margin: 0 0 12px;
+}
+
+@media(min-width:690px) {
+  .body {
+    padding: 26px 30px;
+  }
+  .bar {
+    padding: 0 30px;
+  }
+  .grid {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+  }
+  .detail {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) minmax(0,.85fr);
+    gap: 30px;
+    align-items: center;
+  }
+  .scene {
+    aspect-ratio: .92;
+  }
+  .gallery .detail {
+    grid-template-columns: minmax(0,1fr) minmax(0,.65fr);
+  }
+  .gallery .scene {
+    aspect-ratio: 1;
+  }
+  .thumb {
+    width: 65px;
+    height: 65px;
+  }
+  .identity {
+    margin: 5px 0;
+  }
+  .card {
+    aspect-ratio: .65;
+  }
+}
+
+@media(max-width:345px) {
+  .body {
+    padding: 13px;
+  }
+  .cardcopy {
+    left: 8px;
+  }
+  .cardcopy span {
+    font-size: 10px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  * {
+    scroll-behavior: auto!important;
+  }
+}

@@ -48,19 +48,19 @@ function handleEvent(s,event){
   if(event.event_id)s.seen.add(event.event_id);
   const time=Number.isFinite(start)?start:performance.now()-s.base;
   s.events.push({role,text,time,end:Number.isFinite(end)?end:time,order:s.events.length});
-  el('captions').textContent=(role==='user'?'Kamu · ':'Maya · ')+transcript(s.events.slice(-15)).at(-1)?.text.slice(-130);
+  el('captions').textContent=(role==='user'?'Kamu · ':s.name+' · ')+transcript(s.events.slice(-15)).at(-1)?.text.slice(-130);
 }
 export function voiceLevel(){
   return active?.outputLevel||0;
 }
-export async function call({mode,provider,context,post,finish}){
+export async function call({mode,provider,context,post,finish,name='Maya'}){
   if(active)return;
-  const s={mode,provider,finish,stats:timings(),controller:new AbortController(),events:[],seen:new Set(),positions:new Map(),base:performance.now()};
+  const s={mode,provider,finish,name,stats:timings(),controller:new AbortController(),events:[],seen:new Set(),positions:new Map(),base:performance.now()};
   active=s;
   panel.querySelector('.call-art').hidden=mode!=='avatar';
   el('deviceTalk').hidden=true;el('play').hidden=true;el('mute').hidden=false;el('mute').disabled=true;el('mute').textContent='Matikan mikrofon';
   el('callEngine').textContent=provider==='live'?'GPT-Live 1.1':'GPT-Realtime 2.1';
-  el('callTitle').textContent=mode==='avatar'?'Avatar Maya':'Telepon Maya';
+  el('callTitle').textContent=(mode==='avatar'?'Avatar ':'Telepon ')+name;
   el('captions').textContent='';el('clock').textContent='00:00 / 05:00';
   el('callState').textContent='Meminta izin mikrofon…';panel.showModal();
   try {
