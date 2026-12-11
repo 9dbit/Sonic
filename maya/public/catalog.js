@@ -125,7 +125,7 @@ function showCharacter(view, character, initial) {
   dispose = () => { observer.disconnect(); cancelAnimationFrame(frame); };
 }
 
-export function startCatalog(onChat) {
+export function startCatalog(onChat, routeSocial) {
   function render() {
     dispose();
     dispose = () => {};
@@ -136,8 +136,10 @@ export function startCatalog(onChat) {
     const count = character?.photos.length || 1;
     const index = Math.max(0, Math.min(count - 1, (Number.parseInt(position, 10) || 1) - 1));
     const chat = Boolean(character && view === 'chat');
-    root.hidden = chat;
+    const social = routeSocial(view, id);
+    root.hidden = chat || social;
     document.getElementById('conversation').hidden = !chat;
+    if (social) { window.scrollTo(0, 0); return; }
     if (chat) onChat(character, index);
     else if (character && ['profile', 'gallery'].includes(view)) showCharacter(view, character, index);
     else showCatalog();

@@ -3,16 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#090914">
-  <title>Discover companions · Terra</title>
-  <link rel="icon" type="image/webp" href="/art/mark.webp">
+  <meta name="theme-color" content="#09090b">
+  <title>Explore · Terra</title>
+  <link rel="icon" type="image/webp" href="/social/mark.webp">
   <link rel="stylesheet" href="/catalog.css">
   <link rel="stylesheet" href="/ui.css">
+  <link rel="stylesheet" href="/icons.css">
+  <link rel="stylesheet" href="/social.css">
 </head>
 <body>
   <div class="app">
-    <header class="bar"><a class="word" href="#discover" aria-label="Terra home"><img class="brandmark" src="/art/mark.webp" alt="">Terra</a><a class="headerNav" href="#discover">Discover</a></header>
-    <main id="catalog" class="body"></main>
+    <header class="bar"><div class="bar-inner">
+      <a class="word" href="#explore" aria-label="Terra home"><img class="brandmark" src="/social/mark.webp" alt="">Terra</a>
+      <div class="header-actions"><a href="#live/nara" class="live-link"><span class="onair"></span> Live room</a>
+        <a href="#me" class="account" aria-label="My profile"><img id="accountPic" src="/social/avatar.webp" alt=""></a></div>
+    </div></header>
+    <main id="social" class="social-page"></main>
+    <main id="catalog" class="body" hidden></main>
     <section id="conversation" class="body" aria-label="Conversation" hidden>
       <div class="navrow"><a id="backProfile" class="back" href="#profile/maya/1">‹ Maya’s profile</a><button id="settings" class="back">Settings</button></div>
       <div class="chatHeader"><img id="roomPhoto" alt=""><div><p class="eyebrow">Conversation</p><h1 id="roomName">Maya</h1></div></div>
@@ -24,6 +31,9 @@
       </section>
     </section>
   </div>
+  <nav id="dock" aria-label="Main navigation"></nav>
+  <dialog id="socialSheet" aria-labelledby="sheetTitle"></dialog>
+  <dialog id="viewer" aria-labelledby="storyTitle"></dialog>
   <dialog id="options">
     <form method="dialog"><button class="close" aria-label="Close settings">×</button></form><h2>Session settings</h2>
     <label for="engine">Call audio</label><select id="engine"><option value="live">GPT-Live 1.1</option><option value="realtime">GPT-Realtime 2.1</option><option value="device">Qwen · device voice</option></select>
@@ -38,6 +48,7 @@
       <button id="avatarStyle" class="light" hidden>Use animated avatar</button><button id="play" class="light" hidden>Enable speaker</button>
     </div>
   </dialog>
+  <div id="socialStatus" role="status" aria-live="polite"></div>
   <audio id="audio" autoplay playsinline></audio><script type="module" src="/app.js"></script>
 </body>
 </html>

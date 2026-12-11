@@ -1,6 +1,8 @@
 # Terra
 
-Terra is an English-language AI companion app. Discover Maya, Alina, Nara and Kira, explore three portraits per companion, and continue from a profile into a text or voice conversation. Each companion has independent notes and history. Visitors can enable on-device history in session settings.
+Terra is an English-language AI companion app. Explore photos, short films and companion stories. The floating navigation opens Explore, Contact, Call, Chat and Profile. Contact profiles link to their original portrait galleries, and private story replies go through the existing companion chat. Voice and avatar calls use the configured call provider.
+
+The rooftop live room plays a looping film with shared guest presence, comments and hearts. Room activity is held in memory on one app instance. Comments expire after ten minutes. Profile photos, posts, saved items and personal stories stay in the visitor’s browser. Personal stories expire after 24 hours. Companion chat history is stored on the device only when enabled in session settings. Wallet shows its disconnected state until a wallet service is available.
 
 ## Run the app
 

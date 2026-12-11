@@ -1,6 +1,7 @@
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {randomBytes} from 'node:crypto';
+import {visitRoom, leaveRoom} from './room.mjs';
 
 import {characters,findCharacter} from './public/characters.mjs';
 
@@ -8,8 +9,11 @@ import {loadCatalogPhotos} from './catalog-photos.mjs';
 
 const photos = await loadCatalogPhotos(process.env.MAYA_CATALOG_DIR || '/data/ruang-temu-photo-v1');
 const publicDir = new URL('./public/', import.meta.url);
-const types = {html:'text/html',js:'text/javascript',css:'text/css',mjs:'text/javascript',webp:'image/webp'};
+const types = {html:'text/html; charset=utf-8', js:'text/javascript; charset=utf-8', css:'text/css; charset=utf-8',
+  mjs:'text/javascript; charset=utf-8', webp:'image/webp', woff:'font/woff', mp4:'video/mp4'};
 const assets = new Set(['index.html','ui.css','app.js','avatar.js','call.js','memory.js','device.js','levels.js','characters.mjs','catalog.js','catalog.css',
+  'social.js','social-markup.js','stories.js','social.css','icons.css','social/rooftop.mp4','social/400.woff','social/700.woff',
+  ...['avatar','banner','lantern','mark','sunset','video','voice','icons'].map(name=>'social/'+name+'.webp'),
   ...['mark','gallery','chat','voice','orbit'].map(name=>'art/'+name+'.webp'),
   ...characters.flatMap(character=>character.photos.map(path=>path.slice(1)))
 ]);
@@ -77,7 +81,7 @@ http.createServer(async(req,res)=>{
   res.setHeader('Referrer-Policy','no-referrer');
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Permissions-Policy','camera=(),microphone=(self)');
-  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
   try {
     const path=new URL(req.url,'http://localhost').pathname;
     const cookie=(req.headers.cookie||'').match(/(?:^|;\s*)maya_pilot=([a-f0-9]{48})(?:;|$)/)?.[1];
@@ -89,7 +93,21 @@ http.createServer(async(req,res)=>{
       const file=path==='/'?'index.html':path.slice(1);
       if(!assets.has(file)) throw error(404,'Page not found.');
       const data=photos.get(path) ?? await readFile(new URL(file,publicDir));
-      res.writeHead(200,{'Content-Type':(file.endsWith('.webp')?types.webp:types[file.split('.').pop()]+'; charset=utf-8')});return res.end(data);
+      const headers = {'Content-Type': types[file.split('.').pop()]};
+      if (file.endsWith('.mp4')) {
+        headers['Accept-Ranges'] = 'bytes';
+        if (req.headers.range) {
+          const match = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range);
+          const start = match?.[1] ? Number(match[1]) : Math.max(0, data.length - Number(match?.[2]));
+          const end = match?.[1] && match[2] ? Math.min(Number(match[2]), data.length - 1) : data.length - 1;
+          if (!match || !(match[1] || match[2]) || start > end || start >= data.length) {
+            res.writeHead(416, {...headers, 'Content-Range': 'bytes */' + data.length}); return res.end();
+          }
+          res.writeHead(206, {...headers, 'Content-Range': 'bytes ' + start + '-' + end + '/' + data.length, 'Content-Length': end - start + 1});
+          return res.end(data.subarray(start, end + 1));
+        }
+      }
+      res.writeHead(200, {...headers, 'Content-Length': data.length}); return res.end(data);
     }
     if(req.method!=='POST'||!path.startsWith('/api/')) throw error(404,'Endpoint not found.');
     const origin=req.headers.origin;
@@ -110,8 +128,18 @@ http.createServer(async(req,res)=>{
     const body=await readBody(req);
     if(path==='/api/logout'){
       sessions.delete(cookie);
+      leaveRoom(cookie);
       res.setHeader('Set-Cookie','maya_pilot=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0'+(origin.startsWith('https:')?'; Secure':''));
       return json(res,200,{ok:true});
+    }
+    if (path === '/api/room') {
+      const {action} = body;
+      if (!['watch','leave','comment','heart'].includes(action)) throw error(400,'Unknown room action.');
+      const message = typeof body.text === 'string' ? body.text.trim() : '';
+      if (action === 'comment' && (!message || message.length > 180)) throw error(400,'Use 1 to 180 characters for a comment.');
+      quota('room:' + cookie, 100, 60000);
+      if (action === 'comment') quota('room-comments:' + cookie, 8, 60000);
+      return json(res,200,visitRoom(cookie, action, message));
     }
     const {messages,instructions}=context(body);
     if(path==='/api/chat'){

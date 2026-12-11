@@ -1,6 +1,7 @@
 import {initial, persist, updateDiary} from './memory.js';
 import {characters} from './characters.mjs';
 import {startCatalog} from './catalog.js';
+import {setupSocial, routeSocial, updateInbox, clearSocial} from './social.js';
 import {portrait} from './avatar.js';
 import {deviceAvailable, deviceCall} from './device.js';
 import {call, voiceLevel} from './call.js';
@@ -13,6 +14,8 @@ let config = {};
 let configError = '';
 let busy = false;
 let animateFrame;
+const callHistory = [];
+let pendingAction = null;
 
 function session(id = character.id) {
   if (!sessions.has(id)) sessions.set(id, initial(id));
@@ -36,7 +39,7 @@ function connect() {
 
 async function post(path, data, signal, renew = true) {
   const response = await fetch(path, {method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data), signal});
-  if (response.status === 401 && renew && ['/api/chat', '/api/call'].includes(path)) {
+  if (response.status === 401 && renew && ['/api/chat', '/api/call', '/api/room'].includes(path)) {
     await connect();
     return post(path, data, signal, false);
   }
@@ -105,11 +108,36 @@ function openChat(next, index) {
   $('phoneLabel').textContent = 'Call ' + next.name;
   if (changed) { $('notice').textContent = ''; $('message').value = ''; }
   render();
-  if (!config.authorized) connect().catch(() => {});
+  const pending = pendingAction;
+  pendingAction = null;
+  (async () => {
+    if (!config.authorized) await connect();
+    if (!pending || pending.id !== next.id || $('conversation').hidden || next.id !== character.id) return;
+    if (pending.text) {
+      $('message').value = pending.text;
+      if (!$('send').disabled) $('composer').requestSubmit();
+      else $('notice').textContent = 'Your reply is ready. Chat is currently unavailable.';
+    } else if (!$('phone').disabled) begin(pending.type === 'Video' ? 'avatar' : 'voice');
+    else $('notice').textContent = busy ? 'Finish the current conversation action first.' : 'Calling is unavailable on this device or provider.';
+  })().catch(() => { if (pending?.text && character.id === next.id) $('message').value = pending.text; });
 }
 
 if (location.hash.startsWith('#invite=')) history.replaceState(null, '', '#chat/maya/1');
-startCatalog(openChat);
+function openAction(person, data) {
+  pendingAction = {id:person.id,...data};
+  location.hash = 'chat/' + person.id + '/1';
+}
+setupSocial({
+  latest: id => session(id).history.at(-1)?.text || '',
+  calls: () => callHistory,
+  dial: (person, type) => openAction(person,{type}),
+  reply: (person, text) => openAction(person,{text}),
+  room: async (action, text) => {
+    if (!config.authorized) await connect();
+    return post('/api/room',{action,text});
+  }
+});
+startCatalog(openChat, routeSocial);
 $('retry').onclick = () => { configError = ''; render(); connect().catch(() => {}); };
 
 $('composer').onsubmit = async event => {
@@ -131,7 +159,7 @@ $('composer').onsubmit = async event => {
     sessions.set(id, previous); persist(previous, id);
     if (id === character.id) { $('message').value = text; $('notice').textContent = err.message; }
   } finally {
-    busy = false; render();
+    busy = false; render(); updateInbox();
     if (id === character.id && !$('conversation').hidden) $('message').focus();
   }
 };
@@ -150,6 +178,10 @@ function begin(mode) {
     cancelAnimationFrame(animateFrame);
     for (const line of lines) add(id, line.role, line.text, 'voice');
     reports.push({type:'call', ...summary});
+    const seconds = Math.max(0,summary.duration || 0);
+    callHistory.unshift({id,type:mode === 'avatar' ? 'Video' : 'Voice',
+      outcome:seconds ? Math.floor(seconds/60) + ':' + String(seconds%60).padStart(2,'0') : summary.reason});
+    callHistory.length = Math.min(60,callHistory.length);
     if (id === character.id) $('notice').textContent = summary.reason;
     busy = false; render();
   }});
@@ -200,9 +232,9 @@ $('export').onclick = () => {
 };
 $('logout').onclick = async () => {
   try {
-    if (!confirm('End this session and erase saved history for every companion on this device?')) return;
+    if (!confirm('End this session and erase all Terra chats, profile photos, and saved posts on this device?')) return;
     await post('/api/logout', {});
     for (const item of characters) persist({persist: false}, item.id);
-    sessions.clear(); location.hash = 'discover'; location.reload();
+    sessions.clear(); clearSocial(); location.hash = 'explore'; location.reload();
   } catch (err) { $('options').close(); $('notice').textContent = err.message; }
 };
