@@ -1,0 +1,50 @@
+{
+  "alina-01.webp": {
+    "size": 66880,
+    "sha256": "e01e939df10d44b65a72515689ccd550781ea377be32e037f83f323d97b67137"
+  },
+  "alina-02.webp": {
+    "size": 74916,
+    "sha256": "a95d54f5da50384a1518017bca8145d63c228b15164e4b2211cfde17b26313dc"
+  },
+  "alina-03.webp": {
+    "size": 61258,
+    "sha256": "c0caf8de68abcf199992fd86fb1e882f091dc516a4ea55c82ccf7a833861dc50"
+  },
+  "kira-01.webp": {
+    "size": 36530,
+    "sha256": "501bb151a1fab06389b3bd0b98612f513bd0f80c35b299007cf30c336c7deadd"
+  },
+  "kira-02.webp": {
+    "size": 50956,
+    "sha256": "104a15c840797ca7eb4638402721731d344b40f64f93a6bbbdb6d174bbcb56f1"
+  },
+  "kira-03.webp": {
+    "size": 35788,
+    "sha256": "4587e181d0ac556cdd7f0d0db8e9aaf07e1f67a334bf8ff24e53d13b44fb471b"
+  },
+  "maya-01.webp": {
+    "size": 92860,
+    "sha256": "201a57999adc76aee6aa327369c42aefc4d300cf248fd12c7d1d6020bf8a4cf7"
+  },
+  "maya-02.webp": {
+    "size": 67280,
+    "sha256": "74e6adcc10cbda9001f510ce3f3cb283c3b1bb6f27df91fdba6cb34aea0a3120"
+  },
+  "maya-03.webp": {
+    "size": 85138,
+    "sha256": "f710329c68535a23e35bb4b21feaf2762dee8a39432a1b63e778e7b9f4e40c49"
+  },
+  "nara-01.webp": {
+    "size": 95200,
+    "sha256": "ff595935b1e068906e2c3a7e0cbeda78fef67d1c188bd17180b5ff675c516878"
+  },
+  "nara-02.webp": {
+    "size": 67438,
+    "sha256": "9f997c5ec9e73916132b356e42576f8d7aaf87b0c059fc233dc21aeaa99f6811"
+  },
+  "nara-03.webp": {
+    "size": 67130,
+    "sha256": "24da0f84a14b59b28b0f8b4d78a967044dac1c4be8e8fa747328230574ee9ceb"
+  }
+}

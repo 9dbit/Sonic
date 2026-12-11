@@ -2,6 +2,9 @@ import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {randomBytes,timingSafeEqual,createHash} from 'node:crypto';
 
+import {prepareCatalogDirectory, importCatalogPhoto} from './catalog-import.mjs';
+await prepareCatalogDirectory();
+
 const publicDir = new URL('./public/', import.meta.url);
 const types = {html:'text/html',js:'text/javascript',css:'text/css'};
 const assets = new Set(['index.html','ui.css','app.js','avatar.js','call.js','memory.js','device.js','levels.js']);
@@ -71,6 +74,7 @@ http.createServer(async(req,res)=>{
   res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
   try {
     const path=new URL(req.url,'http://localhost').pathname;
+    if(await importCatalogPhoto(req,res,path)) return;
     const cookie=(req.headers.cookie||'').match(/(?:^|;\s*)maya_pilot=([a-f0-9]{48})(?:;|$)/)?.[1];
     const authorized=(sessions.get(cookie)||0)>Date.now();
     if(req.method==='GET' && path==='/health') return json(res,200,{ok:true});
